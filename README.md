@@ -1,225 +1,355 @@
-<div align="center">
+# TalentEdge — AI Resume Analyzer
 
-# TalentEdge
+**Analyze your resume. Identify gaps. Improve your next opportunity.**
 
-### AI resume analyzer: see your resume the way a recruiter does
+TalentEdge is an AI-powered resume analysis platform that helps job seekers understand how their resumes align with their target roles. Upload a PDF or DOCX resume to receive structured feedback on resume quality, ATS readiness, strengths, weaknesses, missing keywords, and actionable improvements.
 
-Upload a PDF or DOCX and get a structured review covering ATS readiness, strengths, gaps, keyword matching and concrete rewrites.
+The platform combines a React frontend, Python FastAPI backend, Google Gemini API, and Supabase authentication and data storage.
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-Open_the_app-0E7C66?style=for-the-badge)](https://talentedge-resume-analyzer.netlify.app/)
+## ✨ Features
 
-![React](https://img.shields.io/badge/React-20232A?style=flat&logo=react&logoColor=61DAFB)
-![Vite](https://img.shields.io/badge/Vite-646CFF?style=flat&logo=vite&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=flat&logo=tailwind-css&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat&logo=fastapi&logoColor=white)
-![Python](https://img.shields.io/badge/Python-3776AB?style=flat&logo=python&logoColor=white)
-![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=flat&logo=supabase&logoColor=white)
-![Google Gemini](https://img.shields.io/badge/Google_Gemini-4285F4?style=flat&logo=google&logoColor=white)
-![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
+### Resume Analysis
+- Upload PDF and DOCX resumes.
+- Receive an overall resume score and ATS-oriented feedback.
+- Identify strengths, weaknesses, and improvement areas.
+- Get actionable suggestions based on resume content.
+- Rewrite weak resume bullet points while preserving the original facts.
 
-</div>
+### Job Description Matching
+- Enter a target job role or company.
+- Provide a job description for more targeted analysis.
+- Identify matching and missing keywords.
+- Understand where your resume could better align with the target position.
 
-> **Note:** the backend runs on a free instance that sleeps when idle. If the first request is slow, give it up to a minute to wake up.
+### User Experience
+- Email and Google authentication.
+- Password reset functionality.
+- Personal analysis history.
+- Reopen or delete previous reports.
+- Visual analysis dashboard with score indicators and charts.
+- Account, Privacy Policy, and Terms of Service pages.
 
-<!--
-Add screenshots: create a /screenshots folder, upload images, then uncomment.
+### Reliability and Validation
+- Backend validation of AI-generated responses.
+- Per-user analysis rate limiting.
+- Configurable file size and content limits.
+- Environment-based configuration.
+- Server-side handling of sensitive API credentials.
 
-<p align="center">
-  <img src="screenshots/landing.png" width="48%" alt="Landing page" />
-  <img src="screenshots/report.png" width="48%" alt="Analysis report" />
-</p>
--->
+## 🖥️ Technology Stack
 
-## Table of contents
+| Component | Technology |
+|---|---|
+| Frontend | React 18, Vite |
+| Styling | Tailwind CSS |
+| Backend | Python, FastAPI |
+| AI Integration | Google Gemini API |
+| Authentication | Supabase Auth |
+| Database | Supabase |
+| PDF Processing | pdfplumber |
+| DOCX Processing | python-docx |
+| HTTP Client | httpx |
+| Testing | pytest |
+| Frontend Hosting | Netlify |
+| Backend Hosting | Render |
 
-- [Overview](#overview)
-- [Features](#features)
-- [Architecture](#architecture)
-- [Tech stack](#tech-stack)
-- [API reference](#api-reference)
-- [Engineering decisions](#engineering-decisions)
-- [Getting started](#getting-started)
-- [Environment variables](#environment-variables)
-- [Testing](#testing)
-- [Deployment](#deployment)
-- [Roadmap](#roadmap)
-- [Author](#author)
-
-## Overview
-
-Many resume checkers return a vague score with no explanation. TalentEdge ties every strength and weakness back to the resume's own text, rewrites weak bullets without inventing facts, and can tailor the review to a target role, company or job description.
-
-It is a full-stack project: a React single-page app, a FastAPI backend, Supabase for authentication and data, and Google Gemini for the analysis, deployed on Netlify and Render.
-
-## Features
-
-**Analysis**
-- Upload **PDF or DOCX** resumes
-- **Overall and ATS scores** with strengths, gaps and concrete fixes
-- **Evidence-based feedback** that points back to the actual resume text
-- **Honest rewrites**: stronger bullets that keep your real facts, with placeholders where numbers are missing
-- **Role tailoring**: add a target role, company or job description for matched and missing keywords
-
-**Product**
-- Sign in with **email or Google** (Supabase Auth), with password reset
-- **History** of past analyses: reopen or delete any report
-- Visual report with score meter, score ring and charts
-- Animated scan experience and a "recruiter" mascot that gives tips
-- Account page, Privacy Policy and Terms of Service pages
-
-**Reliability and safety**
-- Per-user **rate limiting** on the analysis endpoint
-- Configurable **limits** on file size, PDF pages and resume length
-- The model's output is **validated against a schema** before it is used
-- Secrets live in environment variables, never in the repository
-
-## Architecture
+## 🏗️ Architecture
 
 ```mermaid
-flowchart LR
-    U["Browser<br/>React + Vite"] -->|Sign in| S[(Supabase Auth)]
-    U -->|"/api/* with JWT"| N[Netlify redirect]
-    N --> B["FastAPI backend<br/>Render"]
-    B -->|Verify token| S
-    B -->|Extract text| P["pdfplumber / python-docx"]
-    B -->|Structured prompt| G[Google Gemini API]
-    B -->|Save and read analyses| D[(Supabase)]
+flowchart TD
+    A[User] --> B[React Frontend]
+    B --> C[Supabase Authentication]
+    B --> D[FastAPI Backend]
+    D --> E[JWT Verification]
+    E --> F[File Validation]
+    F --> G[PDF / DOCX Text Extraction]
+    G --> H[Google Gemini API]
+    H --> I[Structured Output Validation]
+    I --> J[Supabase Database]
+    J --> K[Analysis Report]
+    K --> B
 ```
 
-**Request flow**
-1. The user signs in, and Supabase issues a JWT access token.
-2. The app uploads the resume to `/api/analyze` with the token in the `Authorization` header.
-3. FastAPI verifies the token, applies the rate limit and size limits, and extracts the text.
-4. The text goes into a structured prompt, and Gemini returns the analysis.
-5. The response is validated, saved and returned.
-6. The frontend renders the report, which also appears in the user's History.
+### How It Works
 
-## Tech stack
+1. The user signs in through Supabase Authentication.
+2. The frontend sends the uploaded resume and authentication token to the FastAPI backend.
+3. The backend verifies the token and validates the uploaded file.
+4. Text is extracted from the PDF or DOCX document.
+5. The extracted content is processed through a structured prompt sent to Google Gemini.
+6. The generated response is validated before being used.
+7. The analysis is saved and returned to the frontend.
+8. The user can view the report and access it later through analysis history.
 
-| Layer | Technologies |
-|---|---|
-| Frontend | React 18, Vite, Tailwind CSS, React Router, Framer Motion, Lucide icons |
-| Backend | Python, FastAPI, Uvicorn, httpx |
-| Parsing | pdfplumber, python-docx |
-| AI | Google Gemini API |
-| Auth and database | Supabase |
-| Testing | pytest |
-| Hosting | Netlify (frontend), Render (backend) |
+## 📂 Project Structure
 
-## API reference
+```text
+TalentEdge/
+│
+├── backend/
+│   ├── app/
+│   │   ├── main.py
+│   │   └── config.py
+│   ├── requirements.txt
+│   └── test_gemini.py
+│
+├── frontend/
+│   ├── src/
+│   ├── public/
+│   ├── package.json
+│   └── vite.config.js
+│
+├── .gitignore
+├── LICENSE
+└── README.md
+```
 
-All routes are served under `/api`. Protected routes expect `Authorization: Bearer <access_token>`.
+*Note: The structure above highlights the main project areas; additional files and modules are omitted for readability.*
 
-| Method | Endpoint | Description | Auth |
-|---|---|---|---|
-| `GET` | `/api/health` | Health check | No |
-| `POST` | `/api/analyze` | Upload a resume (multipart form) and receive an analysis | Yes |
-| `GET` | `/api/analyses` | List the signed-in user's analyses | Yes |
-| `GET` | `/api/analyses/{id}` | Fetch one analysis | Yes |
-| `DELETE` | `/api/analyses/{id}` | Delete an analysis | Yes |
+## 🚀 Getting Started
 
-## Engineering decisions
+Follow these instructions to run TalentEdge locally.
 
-- **Validated model output.** Language models can return malformed or incomplete output, so the response is checked against a schema before it reaches the user.
-- **Rate limits and input limits.** Each analysis costs an API call, so requests are limited per user, and file size, PDF pages and resume length are capped.
-- **Secrets stay server-side.** The Gemini key exists only in the backend environment. The browser holds only the public Supabase anon key.
-- **Separate hosting for frontend and backend.** A Netlify redirect forwards `/api/*` to the backend, and CORS on the backend is restricted to known origins.
-- **Model names are configuration.** I switched models without code changes when one was deprecated or overloaded. A diagnostic script (`backend/test_gemini.py`) lists the available models and checks the key.
-- **Custom design system.** A Tailwind theme with a paper-and-ink palette, a single brand colour and a serif display font keeps the UI consistent.
+### Prerequisites
 
-## Getting started
+Install the following:
 
-**Prerequisites:** Python 3.10+, Node.js 18+, a [Gemini API key](https://aistudio.google.com/) and a [Supabase](https://supabase.com/) project.
+- Python 3.10 or later
+- Node.js 18 or later
+- npm
+- Google Gemini API key
+- Supabase project
 
-**1. Clone the repository**
+### 1. Clone the Repository
+
 ```bash
 git clone https://github.com/sanidhyasalgotra/TalentEdge.git
+
 cd TalentEdge
 ```
 
-**2. Start the backend**
+### 2. Configure the Backend
+
 ```bash
 cd backend
-python -m venv .venv
-.venv\Scripts\activate          # Mac/Linux: source .venv/bin/activate
-pip install -r requirements.txt
-# create backend/.env (see below)
-uvicorn app.main:app --reload --port 8000
 ```
 
-**3. Start the frontend**
+Create a virtual environment:
+
+**Windows:**
+
 ```bash
-cd frontend
-npm install
-# create frontend/.env (see below)
-npm run dev
+python -m venv .venv
+.venv\Scripts\activate
 ```
 
-The app runs at `http://localhost:5173`. In development, Vite proxies `/api` to `http://localhost:8000`.
+**macOS / Linux:**
 
-## Environment variables
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
 
-**`backend/.env`**
+Install dependencies:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+Create a `.env` file inside the `backend` directory.
+
+Add your configuration:
+
 ```env
 GEMINI_API_KEY=your_gemini_api_key
-GEMINI_MODEL=your_gemini_model_name
+GEMINI_MODEL=gemini-2.5-flash
 GEMINI_TIMEOUT_SECONDS=60
+
 SUPABASE_URL=your_supabase_project_url
 SUPABASE_ANON_KEY=your_supabase_anon_key
+
 MAX_UPLOAD_MB=5
-MAX_PDF_PAGES=10
-MAX_RESUME_CHARS=20000
-# add the rate limit variable here (confirm its exact name in backend/app/config.py)
+MAX_PDF_PAGES=15
+MAX_RESUME_CHARS=30000
+
+ANALYZE_LIMIT_PER_HOUR=10
+
 ALLOWED_ORIGINS=http://localhost:5173
 ```
 
-**`frontend/.env`**
+Start the backend:
+
+```bash
+uvicorn app.main:app --reload --port 8000
+```
+
+The backend will be available at:
+
+`http://localhost:8000`
+
+Health check:
+
+`http://localhost:8000/api/health`
+
+### 3. Configure the Frontend
+
+Open a second terminal:
+
+```bash
+cd TalentEdge/frontend
+```
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Create a `.env` file inside the `frontend` directory:
+
 ```env
 VITE_SUPABASE_URL=your_supabase_project_url
 VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
 ```
 
-> `.env` files are git-ignored. Never commit real keys.
+Start the frontend:
 
-## Testing
+```bash
+npm run dev
+```
+
+Open:
+
+`http://localhost:5173`
+
+The Vite development server proxies `/api` requests to the local FastAPI backend.
+
+## 🔑 Environment Variables
+
+### Backend
+
+| Variable | Description |
+|---|---|
+| `GEMINI_API_KEY` | Google Gemini API credential |
+| `GEMINI_MODEL` | Gemini model identifier |
+| `GEMINI_TIMEOUT_SECONDS` | AI request timeout |
+| `SUPABASE_URL` | Supabase project URL |
+| `SUPABASE_ANON_KEY` | Supabase public anon key |
+| `MAX_UPLOAD_MB` | Maximum upload size in MB |
+| `MAX_PDF_PAGES` | Maximum PDF page count |
+| `MAX_RESUME_CHARS` | Maximum extracted resume characters |
+| `ANALYZE_LIMIT_PER_HOUR` | Per-user hourly analysis limit |
+| `ALLOWED_ORIGINS` | Allowed frontend origins |
+
+### Frontend
+
+| Variable | Description |
+|---|---|
+| `VITE_SUPABASE_URL` | Supabase project URL |
+| `VITE_SUPABASE_ANON_KEY` | Supabase public anon key |
+
+**Security:** Never commit real API keys, passwords, or private credentials. Keep the Gemini API key exclusively on the backend. The Supabase anon key is intended for frontend use with correctly configured database security policies.
+
+## 🔌 API Reference
+
+All API endpoints are served under `/api`.
+
+Protected endpoints require:
+
+```http
+Authorization: Bearer <access_token>
+```
+
+| Method | Endpoint | Description | Authentication |
+|---|---|---|---|
+| GET | `/api/health` | Backend health check | No |
+| POST | `/api/analyze` | Analyze an uploaded resume | Yes |
+| GET | `/api/analyses` | Retrieve analysis history | Yes |
+| GET | `/api/analyses/{id}` | Retrieve a specific analysis | Yes |
+| DELETE | `/api/analyses/{id}` | Delete an analysis | Yes |
+
+## 🧪 Testing
+
+The backend uses pytest.
+
+Run the tests from the backend directory:
 
 ```bash
 cd backend
 pytest
 ```
 
-To check your Gemini key and see which models are available:
+To check Gemini connectivity and inspect available model options:
 
 ```bash
-cd backend
 python test_gemini.py
 ```
 
-## Deployment
+## ☁️ Deployment
 
-| Service | Platform | Key settings |
-|---|---|---|
-| Frontend | Netlify | Base directory `frontend`, build `npm run build`, publish `dist`, redirect `/api/*` to the backend |
-| Backend | Render | Root directory `backend`, build `pip install -r requirements.txt`, start `uvicorn app.main:app --host 0.0.0.0 --port $PORT` |
+TalentEdge uses separate frontend and backend deployments.
 
-Set `ALLOWED_ORIGINS` on the backend to the deployed frontend URL, and add the same URL to the Supabase Auth redirect settings.
+### Frontend — Netlify
 
-## Roadmap
+| Setting | Value |
+|---|---|
+| Base directory | `frontend` |
+| Build command | `npm run build` |
+| Publish directory | `dist` |
 
-- [ ] More consistent scoring: lower the model temperature and cache results by content hash
-- [ ] Custom SMTP for reliable confirmation and reset emails
-- [ ] OCR support for scanned PDFs
-- [ ] Export the report as PDF
-- [ ] CI pipeline that runs the tests on every push
+Configure the frontend environment variables in Netlify.
 
-## Author
+### Backend — Render
+
+| Setting | Value |
+|---|---|
+| Root directory | `backend` |
+| Build command | `pip install -r requirements.txt` |
+| Start command | `uvicorn app.main:app --host 0.0.0.0 --port $PORT` |
+
+Configure the backend environment variables in Render.
+
+Make sure:
+- `ALLOWED_ORIGINS` includes the deployed frontend origin.
+- Supabase authentication redirect URLs include the deployed frontend URL.
+- All credentials are configured in the hosting provider's environment settings.
+
+**Deployment note:** The backend currently uses a free hosting instance that may sleep when inactive. The first request after inactivity can take longer while the service starts.
+
+## 🛣️ Future Improvements
+
+Planned improvements include:
+
+- More consistent and explainable resume scoring.
+- OCR support for scanned PDF documents.
+- PDF export for analysis reports.
+- Expanded automated backend testing.
+- Continuous Integration using GitHub Actions.
+- Improved AI evaluation using manually reviewed test datasets.
+- Better handling of unusual or malformed resume documents.
+
+## ⚠️ Limitations
+
+- AI-generated feedback may occasionally be inaccurate and should be reviewed by the user.
+- ATS scores are estimates, not guarantees of how a particular employer's ATS will evaluate a resume.
+- Scanned PDFs may require OCR before their text can be analysed.
+- Resume recommendations should be treated as guidance rather than guarantees of employment outcomes.
+
+## 👨‍💻 Author
 
 **Sanidhya Salgotra**
 
-Built as my first AI project: a full-stack app covering authentication, file parsing, LLM integration, testing and cloud deployment.
+BTech Artificial Intelligence & Machine Learning student.
 
-[GitHub](https://github.com/sanidhyasalgotra) · [LinkedIn](https://www.linkedin.com/in/sanidhya-salgotra-963279435)
+TalentEdge is my first full-stack AI application, built to explore Python backend development, AI API integration, document processing, authentication, and deployment.
 
-## License
+- GitHub: https://github.com/sanidhyasalgotra
+- Project Repository: https://github.com/sanidhyasalgotra/TalentEdge
 
-Released under the [MIT License](LICENSE).
+## 📄 License
+
+This project is licensed under the MIT License. See the `LICENSE` file for details.
+
+---
+
+**Built with curiosity, Python, and AI.**
