@@ -7,7 +7,7 @@ TalentEdge is an AI-powered resume analysis platform that helps job seekers unde
 
 The platform combines a React frontend, Python FastAPI backend, Google Gemini API, and Supabase authentication and data storage.
 ## 🌐 Live Demo
-[![Live Demo](https://img.shields.io/badge/Live-Demo-brightgreen?style=for-the-badge)](https://talentedge-resume-analyzer.netlify.app/)
+
 **[🚀 Open TalentEdge — AI Resume Analyzer](https://talentedge-resume-analyzer.netlify.app/)**
 
 Try the application and explore its resume analysis capabilities.
