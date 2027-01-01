@@ -84,7 +84,7 @@ export default function Account() {
     const { error } = await supabase.auth.updateUser({ email: newEmail.trim() })
     if (error) return setEmailState({ busy: false, error: error.message, done: '' })
     setNewEmail('')
-    setEmailState({ busy: false, error: '', done: 'Check your inbox. Open the confirmation link to finish changing your email.' })
+    setEmailState({ busy: false, error: '', done: 'Follow the confirmation instructions in your email, then sign in with your new address.' })
   }
 
   const changePassword = async (e) => {
@@ -103,7 +103,7 @@ export default function Account() {
     const { error } = await supabase.auth.resetPasswordForEmail(user.email, {
       redirectTo: `${window.location.origin}/reset-password`,
     })
-    setReset(error ? { busy: false, error: error.message, done: '' } : { busy: false, error: '', done: `A reset link has been sent to ${user.email}.` })
+    setReset(error ? { busy: false, error: error.message, done: '' } : { busy: false, error: '', done: `A reset link has been sent to ${user.email}. Open it in this browser.` })
   }
 
   const signOutEverywhere = async () => {

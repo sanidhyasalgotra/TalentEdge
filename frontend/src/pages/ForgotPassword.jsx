@@ -30,6 +30,7 @@ export default function ForgotPassword() {
           <div role="status" className="space-y-3 text-sm">
             <p className="font-medium text-ink">Check your email.</p>
             <p>If an account exists for {email}, a reset link is on its way. It can take a few minutes. Check your spam folder too.</p>
+            <p>Open the reset link in the browser where you requested it.</p>
           </div>
         ) : (
           <form onSubmit={submit} className="space-y-4">

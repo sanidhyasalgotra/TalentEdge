@@ -29,7 +29,7 @@ export default function AuthPage({ mode }) {
       : await supabase.auth.signInWithPassword({ email, password })
     setBusy(false)
     if (err) return setError(err.message)
-    if (isRegister && !data.session) return setNotice('Check your email to confirm your account, then log in.')
+    if (isRegister && !data.session) return setNotice('Open the confirmation link in this browser, then log in.')
     navigate('/app')
   }
 
