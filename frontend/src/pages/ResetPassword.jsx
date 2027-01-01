@@ -23,8 +23,8 @@ export default function ResetPassword() {
   if (!session)
     return (
       <div className="mx-auto mt-6 max-w-sm">
-        <h1 className="text-2xl font-semibold">This link has expired</h1>
-        <p className="mt-2 text-sm text-muted">Reset links work once and expire after a short time. Request a new one to continue.</p>
+        <h1 className="text-2xl font-semibold">This reset link couldn’t be used</h1>
+        <p className="mt-2 text-sm text-muted">Open the link in the browser where you requested it. If it expired or was already used, request a new one.</p>
         <Link to="/forgot-password" className="btn-primary mt-6">Request a new link</Link>
       </div>
     )
