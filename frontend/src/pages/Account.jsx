@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { Check, Copy, Loader2 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth.jsx'
@@ -34,8 +33,7 @@ const Row = ({ label, children }) => (
 )
 
 export default function Account() {
-  const { user } = useAuth()
-  const navigate = useNavigate()
+  const { user, signOut, signingOut } = useAuth()
   const meta = user?.user_metadata || {}
 
   // profile
@@ -53,7 +51,6 @@ export default function Account() {
   const [confirm, setConfirm] = useState('')
   const [pw, setPw] = useState({ busy: false, error: '', done: '' })
   const [reset, setReset] = useState({ busy: false, error: '', done: '' })
-  const [signingOut, setSigningOut] = useState(false)
 
   // usage and data
   const [stats, setStats] = useState({ loading: true, items: [], error: '' })
@@ -104,12 +101,6 @@ export default function Account() {
       redirectTo: `${window.location.origin}/reset-password`,
     })
     setReset(error ? { busy: false, error: error.message, done: '' } : { busy: false, error: '', done: `A reset link has been sent to ${user.email}.` })
-  }
-
-  const signOutEverywhere = async () => {
-    setSigningOut(true)
-    await supabase.auth.signOut({ scope: 'global' })
-    navigate('/')
   }
 
   const wipeHistory = async () => {
@@ -259,7 +250,7 @@ export default function Account() {
         <div className="space-y-3 border-t border-ink/10 pt-5">
           <h3 className="text-sm font-semibold">Sessions</h3>
           <p className="text-sm text-ink-soft">Sign out of TalentEdge on every device where you are logged in, including this one.</p>
-          <button type="button" className="btn-ghost" onClick={signOutEverywhere} disabled={signingOut}>
+          <button type="button" className="btn-ghost" onClick={signOut} disabled={signingOut}>
             {signingOut && <Loader2 className="h-4 w-4 animate-spin" />} Sign out of all devices
           </button>
         </div>
